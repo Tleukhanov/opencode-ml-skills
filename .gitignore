@@ -1,5 +1,9 @@
 # generated outputs from the example pipeline
 skills/*/examples/out/
+skills/data-audit/examples/train.csv
+skills/data-audit/examples/test.csv
+skills/data-audit/examples/val.csv
+skills/data-audit/examples/split*/
 # python
 __pycache__/
 *.pyc

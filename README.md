@@ -35,9 +35,9 @@ ls ~/.config/opencode/skills
 | Skill | What it does | Status |
 | --- | --- | --- |
 | [`synthetic-data-forge`](skills/synthetic-data-forge/SKILL.md) | Generates synthetic datasets through a real pipeline: spec, stratified seeds, mutation operators, schema/PII/banned-phrase checks, MinHash dedup, eval decontamination, diversity report and human spot-check sheet. Includes runnable `generate.py`, `validate.py`, `report.py`. | ready |
+| [`data-audit`](skills/data-audit/SKILL.md) | Profiles a table and hunts what inflates offline metrics: target and missingness leakage, id-like columns, duplicate rows across splits, group and time overlap, drift, constants, multicollinearity. Builds verified random/stratified/group/time splits and fails CI on leaks. | ready |
 | `dataset-curation` | Web/corpus filtering: quality heuristics, dedup at scale, license tracking, PII scrubbing. | planned |
 | `data-labeling` | Annotation guidelines, inter-annotator agreement, active learning, weak supervision. | planned |
-| `data-audit` | EDA for ML: leakage checks, group/time splits, imbalance, distribution shift. | planned |
 
 ### Modeling
 
