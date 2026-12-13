@@ -195,6 +195,7 @@ def pick_threshold(curve: list[dict], metric: str = "f1", beta: float = 1.0,
         raise SystemExit(f"unknown threshold metric: {metric}")
 
     candidates = curve
+    constraint_met = True
     if target is not None and metric in ("precision", "recall"):
         other = "recall" if metric == "precision" else "precision"
         constrained = [row for row in curve if row[metric] >= target]
@@ -202,9 +203,13 @@ def pick_threshold(curve: list[dict], metric: str = "f1", beta: float = 1.0,
             candidates = constrained
             for row in candidates:
                 row["_score"] = row[other]
+        else:
+            constraint_met = False
 
     best = max(candidates, key=lambda row: (row["_score"], -row["threshold"]))
-    return {key: value for key, value in best.items() if not key.startswith("_")}
+    result = {key: value for key, value in best.items() if not key.startswith("_")}
+    result["constraint_met"] = constraint_met
+    return result
 
 
 # --------------------------------------------------------------------------- #
@@ -250,7 +255,7 @@ def bootstrap_metric(metric, y: list[int], scores: list[float], samples: int = 5
 
 def paired_bootstrap(metric, y: list[int], scores_a: list[float],
                      scores_b: list[float], samples: int = 500, alpha: float = 0.05,
-                     seed: int = 13) -> dict:
+                     seed: int = 13, higher_is_better: bool = True) -> dict:
     """Paired bootstrap of metric(A) - metric(B) on identical resamples."""
     rng = random.Random(seed)
     n = len(y)
@@ -275,7 +280,7 @@ def paired_bootstrap(metric, y: list[int], scores_a: list[float],
     deltas.sort()
     low = deltas[int((alpha / 2) * (len(deltas) - 1))]
     high = deltas[int((1 - alpha / 2) * (len(deltas) - 1))]
-    share = sum(1 for d in deltas if d > 0) / len(deltas)
+    share = sum(1 for d in deltas if (d > 0) == higher_is_better) / len(deltas)
     return {"delta": sum(deltas) / len(deltas), "low": low, "high": high,
             "share_a_better": share, "samples": len(deltas), "skipped": skipped}
 

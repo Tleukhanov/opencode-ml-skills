@@ -101,6 +101,42 @@ def split_group(rows: list[dict], group: str, test_size: float, val_size: float,
     return result
 
 
+def split_group_time(rows: list[dict], group: str, time_column: str,
+                     test_size: float, val_size: float) -> tuple[dict[str, list[dict]], int]:
+    """Keep entities whole and place the latest groups into test.
+
+    Groups are ordered by their latest timestamp, so a group that spans years
+    still lands in one split. Row-level time ordering is therefore approximate:
+    verify() reports it as a warning, not a guarantee.
+    """
+    buckets: dict[str, list[dict]] = defaultdict(list)
+    undated = 0
+    for row in rows:
+        buckets[str(row.get(group, "")).strip()].append(row)
+    latest: list[tuple[float, str]] = []
+    for key, members in buckets.items():
+        stamps = [d for d in (parse_datetime(r.get(time_column)) for r in members) if d]
+        if not stamps:
+            undated += len(members)
+            latest.append((0.0, key))
+            continue
+        latest.append((max(stamps).timestamp(), key))
+    latest.sort()
+    n = len(rows)
+    target_test = n * test_size
+    target_val = n * val_size
+    result: dict[str, list[dict]] = {"train": [], "val": [], "test": []}
+    for _, key in reversed(latest):
+        if len(result["test"]) < target_test:
+            bucket = "test"
+        elif len(result["val"]) < target_val:
+            bucket = "val"
+        else:
+            bucket = "train"
+        result[bucket].extend(buckets[key])
+    return result, undated
+
+
 def split_time(rows: list[dict], time_column: str, test_size: float,
                val_size: float) -> tuple[dict[str, list[dict]], int]:
     dated = [(parse_datetime(row.get(time_column)), row) for row in rows]
@@ -130,7 +166,7 @@ def target_rate(rows: list[dict], column: str) -> float | None:
 
 def verify(splits: dict[str, list[dict]], columns: list[str], group: str | None,
            time_column: str | None, target: str | None,
-           strategy: str, total: int) -> list[dict]:
+           strategy: str, total: int, undated: int = 0) -> list[dict]:
     checks = []
 
     rows_out = sum(len(part) for part in splits.values())
@@ -147,6 +183,15 @@ def verify(splits: dict[str, list[dict]], columns: list[str], group: str | None,
     for i, first in enumerate(names):
         for second in names[i + 1:]:
             shared += len(set(keys[first]) & set(keys[second]))
+    if strategy in ("time", "group-time"):
+        checks.append({
+            "check": "undated_rows",
+            "severity": "error",
+            "ok": undated == 0,
+            "detail": f"{undated} rows have no parsable {time_column}; "
+                      "they cannot be placed in time order",
+        })
+
     checks.append({
         "check": "duplicate_rows_across_splits",
         "severity": "error",
@@ -181,10 +226,10 @@ def verify(splits: dict[str, list[dict]], columns: list[str], group: str | None,
                 overlap += len(sets[first] & sets[second])
         checks.append({
             "check": "group_overlap",
-            "severity": "error" if strategy == "group" else "warning",
+            "severity": "error" if strategy in ("group", "group-time") else "warning",
             "ok": overlap == 0,
             "detail": f"{overlap} entities in more than one split"
-                      + ("" if strategy == "group" else
+                      + ("" if strategy in ("group", "group-time") else
                          " (expected with this strategy; use --strategy group)"),
         })
 
@@ -207,7 +252,9 @@ def verify(splits: dict[str, list[dict]], columns: list[str], group: str | None,
             "check": "time_order",
             "severity": "error" if strategy == "time" else "warning",
             "ok": ordered_ok,
-            "detail": "; ".join(detail) or "no dated rows",
+            "detail": ("; ".join(detail) or "no dated rows")
+                      + (" (groups span time; row order is approximate)"
+                         if strategy == "group-time" else ""),
         })
     return checks
 
@@ -217,7 +264,8 @@ def main() -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--input", required=True)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--strategy", choices=["random", "stratified", "group", "time"],
+    parser.add_argument("--strategy",
+                        choices=["random", "stratified", "group", "time", "group-time"],
                         default="stratified")
     parser.add_argument("--target", default=None)
     parser.add_argument("--group", default=None)
@@ -237,6 +285,8 @@ def main() -> int:
         raise SystemExit("--strategy group needs --group")
     if args.strategy == "time" and not args.time_column:
         raise SystemExit("--strategy time needs --time")
+    if args.strategy == "group-time" and not (args.group and args.time_column):
+        raise SystemExit("--strategy group-time needs --group and --time")
 
     columns, rows = load_table(args.input)
     if not rows:
@@ -250,8 +300,11 @@ def main() -> int:
         splits = split_stratified(rows, args.target, args.test_size, args.val_size, rng)
     elif args.strategy == "group":
         splits = split_group(rows, args.group, args.test_size, args.val_size, rng)
-    else:
+    elif args.strategy == "time":
         splits, undated = split_time(rows, args.time_column, args.test_size, args.val_size)
+    else:
+        splits, undated = split_group_time(rows, args.group, args.time_column,
+                                           args.test_size, args.val_size)
 
     if not args.val_size:
         splits.pop("val", None)
@@ -264,7 +317,7 @@ def main() -> int:
             save_table(out / f"{name}.csv", columns, splits[name])
 
     checks = verify(splits, columns, args.group, args.time_column, args.target,
-                    args.strategy, len(rows))
+                    args.strategy, len(rows), undated)
     failed = [check for check in checks if not check["ok"] and check["severity"] == "error"]
     report = {
         "input": str(Path(args.input).resolve()),

@@ -55,6 +55,9 @@ python ../scripts/split.py --input train.csv --target churn \
 
 python ../scripts/split.py --input train.csv --target churn \
     --time signup_date --strategy time --out split_time
+
+python ../scripts/split.py --input train.csv --target churn \
+    --group customer_id --time signup_date --strategy group-time --out split_group_time
 ```
 
 Expected self-checks:
@@ -64,6 +67,8 @@ Expected self-checks:
 - `group`: zero group overlap, class rate moves by 10.4pp - a real trade-off.
 - `time`: `train max < test min` holds, but 57 customers still straddle the
   boundary.
+- `group-time`: zero shared customers and the latest groups in test; row-level
+  order is reported as approximate because groups span months.
 
 No single strategy removes every risk; pick the one matching the deployment
 question, then re-run the audit on the result.

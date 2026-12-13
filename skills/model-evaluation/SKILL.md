@@ -21,8 +21,8 @@ This skill covers those four questions with code that produces evidence.
 ## When not to use
 
 - Dataset defects before training -> `dataset-audit`.
-- Loss curves and convergence -> `training-debugging`.
-- Building a test set or annotation guidelines -> `data-labeling`.
+- Loss curves and convergence -> `training-debugging` (planned in this repo).
+- Building a test set or annotation guidelines -> `data-labeling` (planned).
 
 ## Quickstart
 
@@ -99,6 +99,10 @@ not from habit:
 --threshold 0.5                   # only when 0.5 is a real requirement
 ```
 
+If the requested constraint cannot be met, the tool says so, prints a warning and
+records `threshold_note` in `metrics.json`; it still shows the best available
+point, so do not read the result as a satisfied constraint.
+
 Report 2-3 operating points in the review. One threshold hides the trade-off that
 the product owner is actually deciding.
 
@@ -148,8 +152,14 @@ excludes zero. The share of wins is not a p-value; do not report it as one. Both
 files must contain the same rows in the same order with the same target - the
 tool refuses otherwise.
 
-For regression the same applies: `bootstrap_metric(mae_metric, ...)` gives the CI
-of MAE, and paired comparison uses the same resampled indices for both models.
+For regression the comparison is built in as well:
+
+```bash
+python scripts/evaluate.py --input new.csv --task regression --y-col y     --pred-col pred --compare old.csv --compare-pred-col pred
+```
+
+The delta is `MAE(A) - MAE(B)`, so a negative value means the new file is better;
+the share of wins accounts for that direction. Both files must align row-for-row.
 
 ## Regression specifics
 
@@ -186,6 +196,7 @@ later. Gates belong in the evaluation script, not in a wiki page.
 | Tuning on the test set | optimistic, unrepeatable | a validation set for tuning |
 | Reporting the best of 20 configs | winner's curse | report the CI, pre-register |
 | Slices ignored | segment failure in production | slice every report |
+| Unknown label values | silently counted as negatives | the tool rejects them; map with `--positive-label` / `--negative-label` |
 
 ## Acceptance checklist
 

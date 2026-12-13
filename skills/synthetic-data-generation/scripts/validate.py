@@ -90,8 +90,8 @@ def check_schema(record: dict, index: int, spec: dict) -> list[dict]:
             issues.append({"code": "schema.unknown_label", "severity": HARD,
                            "message": f"label `{label}` not in spec.labels"})
     if "meta" not in record or not isinstance(record.get("meta"), dict):
-        issues.append({"code": "schema.missing_provenance", "severity": SOFT,
-                       "message": "no meta/provenance block"})
+        issues.append({"code": "schema.missing_provenance", "severity": HARD,
+                       "message": "no meta/provenance block; untraceable records are rejected"})
     else:
         meta = record["meta"]
         if meta.get("mutation_effective") is False:

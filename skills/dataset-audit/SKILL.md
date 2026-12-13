@@ -22,7 +22,7 @@ those defects mechanically and produces a split that you can defend.
 
 - Image/audio datasets with no tabular targets -> check the dataset loader first.
 - Model quality itself (metrics, calibration) -> `model-evaluation`.
-- Annotation consistency -> `data-labeling`.
+- Annotation consistency -> `data-labeling` (planned in this repo).
 
 ## Quickstart
 
@@ -102,7 +102,7 @@ split, and the audit is cheap enough to run twice.
 | imbalanced classification | `stratified` | keeps the positive rate in every split |
 | repeated entities (users, patients, devices) | `group` | the model must generalise to unseen entities |
 | temporal data, forecasting, drift | `time` | train on the past, test on the future |
-| both entities and time | `group` on time-ordered blocks | neither single strategy is enough |
+| both entities and time | `group-time` | groups are assigned whole, ordered by their latest timestamp |
 
 `split.py` verifies every strategy and fails loudly:
 
@@ -116,6 +116,12 @@ strategy group | train 277, val 41, test 82
 
 A `warn` on `target_rate` under `--strategy group` is expected: group splits cannot
 also control class balance. The right response is to note it, not to shuffle rows.
+
+`--strategy group-time` keeps entities whole and puts the latest groups into test.
+Row-level time order is only approximate because a group can span months; the
+report says so instead of claiming a clean cut. Rows with an unparsable date make
+both time strategies fail the `undated_rows` check - fix the dates or accept an
+explicitly untimed split.
 
 ## Reading the numbers
 

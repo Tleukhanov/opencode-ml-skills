@@ -55,23 +55,43 @@ from _common import (
 )
 
 
+POSITIVE_LABELS = {"1", "1.0", "true", "yes", "y", "t"}
+NEGATIVE_LABELS = {"0", "0.0", "false", "no", "n", "f"}
+
+
 def load_classification(rows: list[dict], y_col: str, score_col: str,
-                        positive_label: str) -> tuple[list[int], list[float], list[dict]]:
+                        positive_label: str,
+                        negative_label: str = "0") -> tuple[list[int], list[float], list[dict]]:
+    positive = positive_label.strip().lower()
+    negative = negative_label.strip().lower()
+    if positive == negative:
+        raise SystemExit("--positive-label and --negative-label must differ")
     y, scores, kept = [], [], []
+    unknown: set[str] = set()
     for row in rows:
         raw = str(row.get(y_col, "")).strip()
         score = to_float(row.get(score_col))
         if raw == "" or score is None:
             continue
-        if raw.lower() in {"1", "1.0", "true", "yes", "y", "t"}:
+        lowered = raw.lower()
+        if lowered == positive or lowered in POSITIVE_LABELS:
             label = 1
-        elif raw.lower() in {"0", "0.0", "false", "no", "n", "f"}:
+        elif lowered == negative or lowered in NEGATIVE_LABELS:
             label = 0
         else:
-            label = 1 if raw == positive_label.strip() else 0
+            unknown.add(raw)
+            continue
         y.append(label)
         scores.append(score)
         kept.append(row)
+    if unknown:
+        shown = ", ".join(repr(value) for value in sorted(unknown)[:5])
+        raise SystemExit(
+            f"unknown target values in `{y_col}`: {shown}"
+            + (" ..." if len(unknown) > 5 else "")
+            + ". Map them with --positive-label / --negative-label instead of "
+              "letting them silently become negatives."
+        )
     if not y:
         raise SystemExit("no usable rows: check --y-col and --score-col")
     if len(set(y)) < 2:
@@ -177,6 +197,8 @@ def render_classification(summary: dict, ci: dict, threshold_row: dict,
         lines.append(f"| {name} | {threshold_row[name]:.4f} |")
     lines += ["", f"Confusion: TP {threshold_row['tp']}, FP {threshold_row['fp']}, "
                   f"TN {threshold_row['tn']}, FN {threshold_row['fn']}", ""]
+    if summary.get("threshold_note"):
+        lines += [f"**Warning:** {summary['threshold_note']}", ""]
 
     lines += ["## Calibration", "",
               "| bin | n | predicted | observed | gap |", "| --- | --- | --- | --- | --- |"]
@@ -225,7 +247,8 @@ def render_classification(summary: dict, ci: dict, threshold_row: dict,
 
 
 def render_regression(summary: dict, ci: dict, worst: list[dict],
-                      slices: list[dict], gates: list[dict]) -> str:
+                      slices: list[dict], gates: list[dict],
+                      comparison: dict | None = None) -> str:
     lines = ["# Regression evaluation", "",
              f"- rows: {summary['n']}", ""]
     lines += ["| metric | value | 95% CI |", "| --- | --- | --- |"]
@@ -247,6 +270,13 @@ def render_regression(summary: dict, ci: dict, worst: list[dict],
             lines.append(f"| {row['slice_column']}={row['slice_value']} | {row['n']} | "
                          f"{row['mae']:.3f} | {r2} | {row['mae_delta']:+.3f} |")
         lines.append("")
+    if comparison:
+        lines += ["## Paired comparison (A = this file, B = compare file)", "",
+                  f"- MAE A: {comparison['mae_a']:.4f}, MAE B: {comparison['mae_b']:.4f}",
+                  f"- delta (A-B, lower is better): {comparison['delta']:+.4f} "
+                  f"[{comparison['low']:+.4f}, {comparison['high']:+.4f}]",
+                  f"- share of resamples where A beats B: "
+                  f"{comparison['share_a_better']:.1%}", ""]
     if gates:
         lines += ["## Gates", "", "| gate | value | result |", "| --- | --- | --- |"]
         for gate in gates:
@@ -273,6 +303,7 @@ def main() -> int:
     parser.add_argument("--score-col", default="y_score")
     parser.add_argument("--pred-col", default="y_pred")
     parser.add_argument("--positive-label", default="1")
+    parser.add_argument("--negative-label", default="0")
     parser.add_argument("--threshold", default="auto")
     parser.add_argument("--select", default="f1",
                         choices=["f1", "fbeta", "precision", "recall", "youden"])
@@ -287,6 +318,7 @@ def main() -> int:
     parser.add_argument("--alpha", type=float, default=0.05)
     parser.add_argument("--compare", default=None, help="second predictions file")
     parser.add_argument("--compare-score-col", default=None)
+    parser.add_argument("--compare-pred-col", default=None)
     parser.add_argument("--gate", action="append", default=[],
                         help="release gate, e.g. auc>=0.75 (repeatable)")
     parser.add_argument("--out", default="evaluation")
@@ -299,13 +331,18 @@ def main() -> int:
 
     if args.task == "classification":
         y, scores, kept = load_classification(rows, args.y_col, args.score_col,
-                                              args.positive_label)
+                                              args.positive_label, args.negative_label)
         curve = threshold_curve(y, scores)
+        threshold_note = None
         if args.threshold == "auto":
             chosen = pick_threshold(curve, args.select, args.beta, args.target)
             if chosen is None:
                 raise SystemExit("could not pick a threshold")
             threshold_value = chosen["threshold"]
+            if not chosen.get("constraint_met", True):
+                threshold_note = (f"constraint {args.select} >= {args.target} is not "
+                                  "reachable; showing the best available point")
+                print(f"warning: {threshold_note}")
         else:
             threshold_value = float(args.threshold)
         predicted = [1 if score >= threshold_value else 0 for score in scores]
@@ -327,6 +364,7 @@ def main() -> int:
             "accuracy": stats["accuracy"],
             "tp": stats["tp"], "fp": stats["fp"],
             "tn": stats["tn"], "fn": stats["fn"],
+            "threshold_note": threshold_note,
         }
 
         ci: dict[str, dict] = {}
@@ -347,7 +385,7 @@ def main() -> int:
             other_columns, other_rows = load_rows(args.compare)
             other_y, other_scores, _ = load_classification(
                 other_rows, args.y_col, args.compare_score_col or args.score_col,
-                args.positive_label)
+                args.positive_label, args.negative_label)
             if len(other_y) != len(y) or other_y != y:
                 raise SystemExit("compare file must align row-for-row with --input "
                                  "(same rows, same order, same target)")
@@ -426,11 +464,31 @@ def main() -> int:
             ({"y_true": truth, "y_pred": pred, "error": truth - pred}
              for truth, pred in zip(y, predicted)),
             key=lambda row: -abs(row["error"]))[:10]
+        comparison = None
+        if args.compare:
+            _, other_rows = load_rows(args.compare)
+            other_y, other_pred, _ = load_regression(
+                other_rows, args.y_col, args.compare_pred_col or args.pred_col)
+            if len(other_y) != len(y) or other_y != y:
+                raise SystemExit("compare file must align row-for-row with --input "
+                                 "(same rows, same order, same target)")
+            pair = paired_bootstrap(mae_metric, y, predicted, other_pred,
+                                    args.bootstrap or 500, args.alpha,
+                                    higher_is_better=False)
+            comparison = {
+                "mae_a": summary["mae"],
+                "mae_b": mae_metric(y, other_pred),
+                "delta": pair["delta"], "low": pair["low"], "high": pair["high"],
+                "share_a_better": pair["share_a_better"],
+                "samples": pair["samples"],
+            }
+
         gates = gate_results(args.gate, summary)
 
         payload = {
             "input": str(Path(args.input).resolve()),
             "task": "regression",
+            "comparison": comparison,
             "summary": summary,
             "ci": ci,
             "slices": results,
@@ -439,7 +497,8 @@ def main() -> int:
         (out / "metrics.json").write_text(
             json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         (out / "report.md").write_text(
-            render_regression(summary, ci, errors, results, gates), encoding="utf-8")
+            render_regression(summary, ci, errors, results, gates, comparison),
+            encoding="utf-8")
 
         print(f"MAE {summary['mae']:.4f} | RMSE {summary['rmse']:.4f} | "
               f"R2 {summary['r2']:.4f} | bias {summary['bias']:+.4f} | "

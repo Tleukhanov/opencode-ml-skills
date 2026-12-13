@@ -37,7 +37,9 @@ alone unless you pass `--force`.
 
 All five tools implement the same open [Agent Skills format](https://agentskills.io/specification):
 a folder with `SKILL.md`, frontmatter `name` + `description`, optional `scripts/`.
-Only the search path differs, so the same skill folders install everywhere.
+The format is shared; discovery paths, invocation syntax and context limits differ
+per tool, so the same folder installs everywhere but may be shortened or hidden
+under context pressure.
 
 | Tool | Personal | Project | Verified notes |
 | --- | --- | --- | --- |
@@ -59,7 +61,8 @@ Run the same checks locally or in CI:
 python scripts/validate_skills.py
 ```
 
-The GitHub Actions workflow runs that validator plus every demo pipeline on push.
+The GitHub Actions workflow runs the validator plus `scripts/check_demos.py`,
+which executes every demo and asserts the expected findings and metric ranges.
 
 Verify the install in OpenCode with a prompt that matches the skill description, or
 list the directory:
@@ -83,7 +86,7 @@ ls ~/.config/opencode/skills
 
 | Skill | What it does | Status |
 | --- | --- | --- |
-| [`model-evaluation`](skills/model-evaluation/SKILL.md) | Evaluates predictions like a review will: ROC-AUC/PR-AUC, log loss, Brier, ECE and reliability bins, threshold selection (F1, F-beta, precision/recall constraints, Youden), slice analysis, bootstrap CIs, paired model comparison and CI gates. Also `calibrate.py` with Platt scaling and smoothed isotonic. | ready |
+| [`model-evaluation`](skills/model-evaluation/SKILL.md) | Evaluates predictions like a review will: ROC-AUC/PR-AUC, log loss, Brier, ECE and reliability bins, threshold selection (F1, F-beta, precision/recall constraints, Youden), slice analysis, bootstrap CIs, paired comparison for classification and regression, and CI gates. Also `calibrate.py` with Platt scaling and smoothed isotonic. | ready |
 | `training-debugging` | Diagnostic tree for loss that will not move, NaN, overfitting, bad batching. | planned |
 | `experiment-design` | Baselines first, ablation plans, seed control, compute budget, significance. | planned |
 | `ml-project-scaffold` | Repo layout, `uv`, typed configs, tracking, data versioning, pre-commit. | planned |
@@ -115,7 +118,8 @@ scripts; `planned` means it is next, not that it exists somewhere else.
 ├── install.sh                    # --preset opencode|claude|codex|gemini|antigravity|all
 ├── README.md
 ├── scripts/
-│   └── validate_skills.py        # Agent Skills spec + script smoke checks
+│   ├── validate_skills.py        # Agent Skills spec + script smoke checks
+│   └── check_demos.py            # runs every demo and asserts the results
 ├── .github/workflows/validate.yml
 └── skills/
     ├── synthetic-data-generation/

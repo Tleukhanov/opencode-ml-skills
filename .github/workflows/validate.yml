@@ -19,26 +19,5 @@ jobs:
       - name: Install PyYAML for YAML specs
         run: python -m pip install pyyaml
 
-      - name: Synthetic data pipeline
-        working-directory: skills/synthetic-data-generation/examples
-        run: |
-          python ../scripts/generate.py --spec spec.yaml --mode mock --out out
-          python ../scripts/validate.py --spec spec.yaml --input out/candidates.jsonl
-
-      - name: Dataset audit and split
-        working-directory: skills/dataset-audit/examples
-        run: |
-          python make_example.py
-          python ../scripts/audit.py --train train.csv --test test.csv \
-            --target churn --id account_id --group customer_id --time signup_date --out out
-          python ../scripts/split.py --input train.csv --target churn \
-            --group customer_id --strategy group --out split
-
-      - name: Model evaluation and calibration
-        working-directory: skills/model-evaluation/examples
-        run: |
-          python make_example.py
-          python ../scripts/evaluate.py --input predictions.csv \
-            --slice plan --out out --bootstrap 50
-          python ../scripts/calibrate.py --input predictions.csv \
-            --fit-file calibration.csv --out calibrated
+      - name: Run demos and assert expected results
+        run: python scripts/check_demos.py

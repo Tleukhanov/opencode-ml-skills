@@ -4,7 +4,7 @@
 name: support-intents-demo
 task: classification
 locale: en
-license: CC-BY-4.0
+license: unspecified
 
 seeds: seeds.jsonl
 
