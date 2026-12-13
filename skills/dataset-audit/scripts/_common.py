@@ -1,4 +1,4 @@
-"""Shared table helpers for the data-audit skill.
+"""Shared table helpers for the dataset-audit skill.
 
 Standard library only. Tables are read as CSV or JSONL; every value starts as a
 string and is parsed on demand, so mixed and dirty columns do not crash the audit.

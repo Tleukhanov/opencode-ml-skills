@@ -1,4 +1,4 @@
-"""Shared helpers for the synthetic-data-forge scripts.
+"""Shared helpers for the synthetic-data-generation scripts.
 
 Only the standard library is required. PyYAML is used when available;
 JSON specs work without it.

@@ -1,6 +1,6 @@
 ---
-name: synthetic-data-forge
-description: Use when generating, augmenting, or curating a synthetic training dataset for ML/LLM work - classification data, extraction/instruction pairs, preference pairs, or filling rare slices. Also use when an existing synthetic dataset looks repetitive, label-imbalanced, contaminated against the eval set, or impossible to trust, when writing a dataset spec/QA report, and when the agent must produce training data with verifiable quality instead of one-shot "generate 100 examples" prompts.
+name: Synthetic Data Generation
+description: Synthetic data generation (SDG) and augmentation for ML/LLM training. Use when generating, augmenting, or curating a synthetic training dataset - classification data, extraction/instruction pairs, preference pairs, or filling rare slices. Also use when an existing synthetic dataset looks repetitive, label-imbalanced, contaminated against the eval set, or impossible to trust, when writing a dataset spec/QA report, and when the agent must produce training data with verifiable quality instead of one-shot "generate 100 examples" prompts.
 ---
 
 # Synthetic Data Forge
@@ -55,7 +55,7 @@ Steps 0-5 are scripted; step 6 is the part that cannot be automated away.
 ## Quickstart
 
 ```bash
-cd skills/synthetic-data-forge
+cd skills/synthetic-data-generation
 
 # offline smoke test of the whole pipeline
 python scripts/generate.py --spec examples/spec.yaml --mode mock --out examples/out

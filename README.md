@@ -1,7 +1,14 @@
-# OpenCode skills for AI/ML and backend engineers
+# ML & AI engineering skills for OpenCode
 
-A curated set of [OpenCode](https://opencode.ai) skills for people who train models,
-build LLM applications and ship the backend around them.
+Executable [OpenCode](https://opencode.ai) skills for machine learning, LLM and
+data engineering: synthetic data generation, dataset leakage audits, model
+evaluation and calibration. Each skill ships runnable Python (standard library
+only), templates and acceptance criteria, so the agent verifies its own output
+instead of asserting quality.
+
+If you searched for *agent skills for machine learning*, *Claude/OpenCode skills
+for MLOps*, *synthetic data generation skill*, *find data leakage before
+training* or *model evaluation and calibration skill* - this is that repository.
 
 A skill is a folder with a `SKILL.md` file: frontmatter (`name`, `description`) plus
 instructions the agent loads when the task matches. Skills here are meant to be
@@ -11,8 +18,8 @@ criteria, so the agent can verify its own output instead of asserting quality.
 ## Install
 
 ```bash
-git clone https://github.com/Tleukhanov/opencode_skils_for_ai_and_ml
-cd opencode_skils_for_ai_and_ml
+git clone https://github.com/Tleukhanov/opencode-ml-skills
+cd opencode-ml-skills
 ./install.sh            # symlink skills into ~/.config/opencode/skills
 ./install.sh --copy     # copy instead
 ./install.sh --list     # see what is available
@@ -34,8 +41,8 @@ ls ~/.config/opencode/skills
 
 | Skill | What it does | Status |
 | --- | --- | --- |
-| [`synthetic-data-forge`](skills/synthetic-data-forge/SKILL.md) | Generates synthetic datasets through a real pipeline: spec, stratified seeds, mutation operators, schema/PII/banned-phrase checks, MinHash dedup, eval decontamination, diversity report and human spot-check sheet. Includes runnable `generate.py`, `validate.py`, `report.py`. | ready |
-| [`data-audit`](skills/data-audit/SKILL.md) | Profiles a table and hunts what inflates offline metrics: target and missingness leakage, id-like columns, duplicate rows across splits, group and time overlap, drift, constants, multicollinearity. Builds verified random/stratified/group/time splits and fails CI on leaks. | ready |
+| [`synthetic-data-generation`](skills/synthetic-data-generation/SKILL.md) | Generates synthetic datasets through a real pipeline: spec, stratified seeds, mutation operators, schema/PII/banned-phrase checks, MinHash dedup, eval decontamination, diversity report and human spot-check sheet. Includes runnable `generate.py`, `validate.py`, `report.py`. | ready |
+| [`dataset-audit`](skills/dataset-audit/SKILL.md) | Profiles a table and hunts what inflates offline metrics: target and missingness leakage, id-like columns, duplicate rows across splits, group and time overlap, drift, constants, multicollinearity. Builds verified random/stratified/group/time splits and fails CI on leaks. | ready |
 | `dataset-curation` | Web/corpus filtering: quality heuristics, dedup at scale, license tracking, PII scrubbing. | planned |
 | `data-labeling` | Annotation guidelines, inter-annotator agreement, active learning, weak supervision. | planned |
 
@@ -75,19 +82,25 @@ scripts; `planned` means it is next, not that it exists somewhere else.
 ├── install.sh
 ├── README.md
 └── skills/
-    └── synthetic-data-forge/
-        ├── SKILL.md              # frontmatter + workflow
-        ├── rubric.md             # LLM-judge rubric and calibration protocol
-        ├── antipatterns.md       # failure modes and fixes
-        ├── templates/
-        │   └── spec.yaml         # annotated dataset spec
-        ├── scripts/
-        │   ├── generate.py       # plan / endpoint / offline mock
-        │   ├── validate.py       # schema, PII, dedup, contamination
-        │   ├── report.py         # balance, diversity, coverage, spot-check
-        │   └── _common.py        # shared helpers (stdlib only)
-        └── examples/             # 4-label demo + a deliberately broken batch
+    ├── synthetic-data-generation/
+    │   ├── SKILL.md              # frontmatter + workflow
+    │   ├── rubric.md             # LLM-judge rubric and calibration protocol
+    │   ├── antipatterns.md       # failure modes and fixes
+    │   ├── templates/spec.yaml   # annotated dataset spec
+    │   ├── scripts/              # generate.py, validate.py, report.py
+    │   └── examples/             # 4-label demo + a deliberately broken batch
+    ├── dataset-audit/
+    │   ├── SKILL.md              # red flags, leakage taxonomy, split choice
+    │   ├── scripts/              # audit.py, split.py
+    │   └── examples/             # churn table with deliberate defects
+    └── model-evaluation/
+        ├── SKILL.md              # metrics, thresholds, calibration, gates
+        ├── scripts/              # evaluate.py, calibrate.py
+        └── examples/             # overconfident predictions + regression
 ```
+
+OpenCode also discovers skills from `~/.claude/skills` and `~/.agents/skills`, so
+the same folders can be linked there.
 
 ## Design rules for skills in this repo
 

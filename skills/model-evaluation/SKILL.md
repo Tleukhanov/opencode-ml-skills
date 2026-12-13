@@ -1,5 +1,5 @@
 ---
-name: model-evaluation
+name: Model Evaluation
 description: Use when evaluating a trained model before shipping - choosing metrics for imbalanced or ranking tasks, picking a decision threshold, checking probability calibration (ECE, Brier, reliability), building bootstrap confidence intervals, comparing two models on the same rows with a paired bootstrap, analysing slices that underperform, or gating a release on metric thresholds. Covers binary classification and regression on predictions stored as CSV/JSONL, with runnable evaluate.py and calibrate.py.
 ---
 
@@ -20,7 +20,7 @@ This skill covers those four questions with code that produces evidence.
 
 ## When not to use
 
-- Dataset defects before training -> `data-audit`.
+- Dataset defects before training -> `dataset-audit`.
 - Loss curves and convergence -> `training-debugging`.
 - Building a test set or annotation guidelines -> `data-labeling`.
 
