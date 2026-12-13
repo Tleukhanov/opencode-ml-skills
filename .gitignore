@@ -1,0 +1,6 @@
+# generated outputs from the example pipeline
+skills/*/examples/out/
+# python
+__pycache__/
+*.pyc
+.venv/

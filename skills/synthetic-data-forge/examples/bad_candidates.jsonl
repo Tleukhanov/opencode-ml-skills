@@ -1,0 +1,10 @@
+{"id": "bad-01", "input": "I paid with my card and the amount looks wrong.", "label": "billing"}
+{"id": "bad-02", "input": "Where is my parcel", "label": "shipping"}
+{"id": "bad-03", "input": "Please contact me at maria.k@example.com about the refund.", "label": "refund"}
+{"id": "bad-04", "input": "Call me back on +7 701 555 12 34, the app keeps freezing.", "label": "technical"}
+{"id": "bad-05", "input": "As an AI language model, I cannot answer that.", "label": "technical"}
+{"id": "bad-06", "input": "The invoice shows a different amount than the checkout page.", "label": "billing"}
+{"id": "bad-07", "input": "The invoice shows a different amount than the checkout page!", "label": "billing"}
+{"id": "bad-08", "input": "Tracking has not moved since it left the warehouse last Thursday.", "label": "shipping"}
+{"id": "bad-09", "input": "", "label": "shipping"}
+{"id": "bad-10", "input": "My order number is 4471 and I need it delivered to Almaty.", "label": "delivery"}

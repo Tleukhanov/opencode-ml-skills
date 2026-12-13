@@ -1,0 +1,12 @@
+{"id": "seed-billing-01", "input": "I was charged twice for the same month and I want the extra payment back.", "label": "billing"}
+{"id": "seed-billing-02", "input": "My card was declined even though there is enough money on it.", "label": "billing"}
+{"id": "seed-billing-03", "input": "Why did the price go up on my renewal? Nobody told me about the new rate.", "label": "billing"}
+{"id": "seed-shipping-01", "input": "The courier says the parcel was delivered but I never received anything.", "label": "shipping"}
+{"id": "seed-shipping-02", "input": "Can I change the delivery address? I ordered it to the old apartment.", "label": "shipping"}
+{"id": "seed-shipping-03", "input": "My package has been stuck at the sorting centre for nine days already.", "label": "shipping"}
+{"id": "seed-refund-01", "input": "I returned the shoes two weeks ago and still have not seen the money.", "label": "refund"}
+{"id": "seed-refund-02", "input": "The item arrived damaged, I would like a replacement or my money back.", "label": "refund"}
+{"id": "seed-refund-03", "input": "I cancelled the subscription the same day, can you reverse the charge?", "label": "refund"}
+{"id": "seed-technical-01", "input": "The app crashes every time I try to upload a photo from my gallery.", "label": "technical"}
+{"id": "seed-technical-02", "input": "After the last update the login screen just keeps loading forever.", "label": "technical"}
+{"id": "seed-technical-03", "input": "Push notifications stopped arriving on my phone about a week ago.", "label": "technical"}

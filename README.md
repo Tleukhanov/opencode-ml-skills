@@ -1,0 +1,120 @@
+# OpenCode skills for AI/ML and backend engineers
+
+A curated set of [OpenCode](https://opencode.ai) skills for people who train models,
+build LLM applications and ship the backend around them.
+
+A skill is a folder with a `SKILL.md` file: frontmatter (`name`, `description`) plus
+instructions the agent loads when the task matches. Skills here are meant to be
+**executable**, not motivational: they ship scripts, templates and acceptance
+criteria, so the agent can verify its own output instead of asserting quality.
+
+## Install
+
+```bash
+git clone https://github.com/Tleukhanov/opencode_skils_for_ai_and_ml
+cd opencode_skils_for_ai_and_ml
+./install.sh            # symlink skills into ~/.config/opencode/skills
+./install.sh --copy     # copy instead
+./install.sh --list     # see what is available
+```
+
+`OPENCODE_SKILLS_DIR` overrides the destination. Existing entries are left alone
+unless you pass `--force`.
+
+Verify the install in OpenCode with a prompt that matches the skill description, or
+list the directory:
+
+```bash
+ls ~/.config/opencode/skills
+```
+
+## Skills
+
+### Data
+
+| Skill | What it does | Status |
+| --- | --- | --- |
+| [`synthetic-data-forge`](skills/synthetic-data-forge/SKILL.md) | Generates synthetic datasets through a real pipeline: spec, stratified seeds, mutation operators, schema/PII/banned-phrase checks, MinHash dedup, eval decontamination, diversity report and human spot-check sheet. Includes runnable `generate.py`, `validate.py`, `report.py`. | ready |
+| `dataset-curation` | Web/corpus filtering: quality heuristics, dedup at scale, license tracking, PII scrubbing. | planned |
+| `data-labeling` | Annotation guidelines, inter-annotator agreement, active learning, weak supervision. | planned |
+| `data-audit` | EDA for ML: leakage checks, group/time splits, imbalance, distribution shift. | planned |
+
+### Modeling
+
+| Skill | What it does | Status |
+| --- | --- | --- |
+| `training-debugging` | Diagnostic tree for loss that will not move, NaN, overfitting, bad batching. | planned |
+| `model-evaluation` | Task-appropriate metrics, calibration, threshold selection, bootstrap CIs, slice analysis. | planned |
+| `experiment-design` | Baselines first, ablation plans, seed control, compute budget, significance. | planned |
+| `ml-project-scaffold` | Repo layout, `uv`, typed configs, tracking, data versioning, pre-commit. | planned |
+
+### LLM applications
+
+| Skill | What it does | Status |
+| --- | --- | --- |
+| `llm-app-patterns` | RAG, chunking, reranking, structured output, tool calling, cost/latency budgets. | planned |
+| `rag-eval` | Golden sets, retrieval metrics (recall@k, nDCG), faithfulness, end-to-end scoring. | planned |
+| `prompt-ops` | Versioned prompts, few-shot selection, eval-driven iteration. | planned |
+
+### Backend and delivery
+
+| Skill | What it does | Status |
+| --- | --- | --- |
+| `fastapi-service` | pydantic v2, dependency injection, async, error contracts, tests, OpenAPI. | planned |
+| `ml-serving` | Batch/online inference, batching, caching, model versioning, drift monitoring. | planned |
+| `python-testing` | pytest fixtures, property-based testing, mocking boundaries, coverage policy. | planned |
+| `ci-for-ml` | GitHub Actions, dependency caching, matrices, GPU runners. | planned |
+
+Status is honest: `ready` means the skill exists in this repository with working
+scripts; `planned` means it is next, not that it exists somewhere else.
+
+## Repository layout
+
+```
+.
+├── install.sh
+├── README.md
+└── skills/
+    └── synthetic-data-forge/
+        ├── SKILL.md              # frontmatter + workflow
+        ├── rubric.md             # LLM-judge rubric and calibration protocol
+        ├── antipatterns.md       # failure modes and fixes
+        ├── templates/
+        │   └── spec.yaml         # annotated dataset spec
+        ├── scripts/
+        │   ├── generate.py       # plan / endpoint / offline mock
+        │   ├── validate.py       # schema, PII, dedup, contamination
+        │   ├── report.py         # balance, diversity, coverage, spot-check
+        │   └── _common.py        # shared helpers (stdlib only)
+        └── examples/             # 4-label demo + a deliberately broken batch
+```
+
+## Design rules for skills in this repo
+
+1. **Triggerable description.** The `description` says *when* to use the skill, in
+   the words a user would actually type, and names the artifacts it produces.
+2. **Executable evidence.** If a skill claims to check something, it ships code that
+   checks it, and a command that shows the result.
+3. **Numbers over adjectives.** Thresholds, formulas and expected outputs beat
+   "ensure high quality".
+4. **Honest failure paths.** Every script reports what it did not do (`skipped`,
+   `warnings`, `--mode mock`) instead of silently passing.
+5. **No hidden dependencies.** Standard library first; optional extras are declared.
+
+## Requirements
+
+Python 3.10+ for the scripts. `pyyaml` for YAML specs (`pip install pyyaml`);
+JSON specs work without it. No network access is needed except in
+`generate.py --mode endpoint`.
+
+## Contributing
+
+Add `skills/<name>/SKILL.md` with `name` and `description` frontmatter, keep any
+scripts runnable with `python scripts/<name>.py --help`, and include at least one
+command in the skill that produces a verifiable output. Then run
+`./install.sh --list` to confirm it is picked up.
+
+## License
+
+Not set yet. Add a `LICENSE` before publishing or reusing the content outside this
+repository.

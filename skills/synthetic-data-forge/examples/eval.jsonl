@@ -1,0 +1,6 @@
+{"id": "eval-billing-01", "input": "There are two identical charges on my statement from Tuesday.", "label": "billing"}
+{"id": "eval-billing-02", "input": "The invoice total does not match what the checkout page showed.", "label": "billing"}
+{"id": "eval-shipping-01", "input": "Tracking has not moved since it left the warehouse last Thursday.", "label": "shipping"}
+{"id": "eval-shipping-02", "input": "I need the order to arrive before Friday, is that still possible?", "label": "shipping"}
+{"id": "eval-refund-01", "input": "Where is my refund? The return was accepted ten days ago.", "label": "refund"}
+{"id": "eval-technical-01", "input": "Search returns no results unless I restart the application first.", "label": "technical"}

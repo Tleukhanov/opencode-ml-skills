@@ -1,0 +1,83 @@
+# synthetic-data-forge spec — copy this next to your data and edit.
+#
+# Relative paths are resolved against this file's directory.
+
+name: support-intents
+task: classification            # classification | extraction | generation | preference
+locale: en
+license: unspecified           # provenance value copied into every record
+
+# Real examples used as seeds. They are sampled per label and never copied
+# verbatim — they define the domain, tone and edge cases.
+seeds: seeds.jsonl
+
+# Labels you generate. Order defines the round-robin sampling order.
+labels:
+  - billing
+  - shipping
+  - refund
+  - technical
+
+n_per_label: 10
+
+# Round-robin mutation operators assigned to plan items.
+mutations:
+  - paraphrase
+  - entity_swap
+  - context_perturb
+  - constraint_perturb
+  - register_shift
+
+# Prompt used in plan/endpoint modes. Available placeholders:
+# {label} {locale} {difficulty} {mutation} {seed_input}
+generation:
+  system_prompt: |
+    You write realistic, diverse training data for a machine learning dataset.
+    Follow the requested label exactly. Vary length, register and entities.
+    Never copy the seed wording verbatim. Reply with the data point only.
+  user_template: |
+    Task: generate one training example for the label `{label}`.
+    Locale: {locale}. Difficulty: {difficulty}.
+    Variation operator to apply: {mutation}.
+
+    Seed example (do not copy it):
+    {seed_input}
+
+    Reply only with the example text.
+
+schema:
+  required: [id, input, output, label]
+  min_input_chars: 10
+  max_input_chars: 1200
+  max_output_chars: 400
+
+banned_phrases:
+  - "as an ai language model"
+  - "lorem ipsum"
+  - "TODO"
+  - "{{"
+  - "}}"
+
+pii:
+  enabled: true
+  allow: []                     # exact values that are safe to keep
+
+dedup:
+  enabled: true
+  threshold: 0.82               # Jaccard estimate on word shingles
+  shingle: 5
+
+# Reject anything that shares an n-gram with the held-out evaluation data.
+decontamination:
+  enabled: true
+  ngram: 8
+  eval_files:
+    - eval.jsonl
+
+balance:
+  min_per_label: 5
+  max_ratio: 3.0
+
+output:
+  path: out/dataset.jsonl
+  format: jsonl                 # jsonl | chat

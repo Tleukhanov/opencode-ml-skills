@@ -1,0 +1,59 @@
+# Demo spec: support-intent classification, 4 labels, 8 examples per label.
+# Run from this directory or pass the path explicitly.
+
+name: support-intents-demo
+task: classification
+locale: en
+license: CC-BY-4.0
+
+seeds: seeds.jsonl
+
+labels:
+  - billing
+  - shipping
+  - refund
+  - technical
+
+n_per_label: 8
+
+mutations:
+  - paraphrase
+  - entity_swap
+  - context_perturb
+  - constraint_perturb
+  - register_shift
+  - shorten
+
+schema:
+  required: [id, input, output, label]
+  min_input_chars: 10
+  max_input_chars: 600
+  max_output_chars: 100
+
+banned_phrases:
+  - "as an ai language model"
+  - "lorem ipsum"
+  - "TODO"
+
+pii:
+  enabled: true
+  allow: []
+
+dedup:
+  enabled: true
+  threshold: 0.82
+  shingle: 5
+
+decontamination:
+  enabled: true
+  ngram: 8
+  eval_files:
+    - eval.jsonl
+
+balance:
+  min_per_label: 4
+  max_ratio: 3.0
+
+output:
+  path: out/dataset.jsonl
+  format: jsonl
