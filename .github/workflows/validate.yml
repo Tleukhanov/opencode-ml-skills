@@ -1,0 +1,41 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate SKILL.md files and scripts
+        run: python scripts/validate_skills.py
+
+      - name: Synthetic data pipeline
+        working-directory: skills/synthetic-data-generation/examples
+        run: |
+          python ../scripts/generate.py --spec spec.yaml --mode mock --out out
+          python ../scripts/validate.py --spec spec.yaml --input out/candidates.jsonl
+
+      - name: Dataset audit and split
+        working-directory: skills/dataset-audit/examples
+        run: |
+          python make_example.py
+          python ../scripts/audit.py --train train.csv --test test.csv \
+            --target churn --id account_id --group customer_id --time signup_date --out out
+          python ../scripts/split.py --input train.csv --target churn \
+            --group customer_id --strategy group --out split
+
+      - name: Model evaluation and calibration
+        working-directory: skills/model-evaluation/examples
+        run: |
+          python make_example.py
+          python ../scripts/evaluate.py --input predictions.csv \
+            --slice plan --out out --bootstrap 50
+          python ../scripts/calibrate.py --input predictions.csv \
+            --fit-file calibration.csv --out calibrated

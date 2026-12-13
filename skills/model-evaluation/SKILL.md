@@ -1,5 +1,5 @@
 ---
-name: Model Evaluation
+name: model-evaluation
 description: Use when evaluating a trained model before shipping - choosing metrics for imbalanced or ranking tasks, picking a decision threshold, checking probability calibration (ECE, Brier, reliability), building bootstrap confidence intervals, comparing two models on the same rows with a paired bootstrap, analysing slices that underperform, or gating a release on metric thresholds. Covers binary classification and regression on predictions stored as CSV/JSONL, with runnable evaluate.py and calibrate.py.
 ---
 
@@ -27,7 +27,7 @@ This skill covers those four questions with code that produces evidence.
 ## Quickstart
 
 ```bash
-cd skills/model-evaluation
+cd <skill-dir>   # the folder containing this SKILL.md
 
 # demo predictions with known problems
 python examples/make_example.py

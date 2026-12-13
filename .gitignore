@@ -1,9 +1,9 @@
 # generated outputs from the example pipeline
 skills/*/examples/out/
-skills/data-audit/examples/train.csv
-skills/data-audit/examples/test.csv
-skills/data-audit/examples/val.csv
-skills/data-audit/examples/split*/
+skills/dataset-audit/examples/train.csv
+skills/dataset-audit/examples/test.csv
+skills/dataset-audit/examples/val.csv
+skills/dataset-audit/examples/split*/
 skills/model-evaluation/examples/*.csv
 skills/model-evaluation/examples/calibrated*/
 # python

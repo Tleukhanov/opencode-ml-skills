@@ -1,5 +1,5 @@
 ---
-name: Dataset Audit
+name: dataset-audit
 description: Use when auditing a tabular dataset before training - CSV/JSONL model inputs, a train/test pair, or an upcoming split. Detects data leakage (target leakage, missingness leakage), near-unique id columns, duplicate rows across splits, group and time overlap, feature drift, constant columns and multicollinearity, and creates leak-free random, stratified, group or time splits with self-verification. Also use when a model scores far better offline than in production, or when a "great" feature turns out to be unavailable at prediction time.
 ---
 
@@ -27,7 +27,7 @@ those defects mechanically and produces a split that you can defend.
 ## Quickstart
 
 ```bash
-cd skills/dataset-audit
+cd <skill-dir>   # the folder containing this SKILL.md
 
 # demo data with known defects (deterministic)
 python examples/make_example.py

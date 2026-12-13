@@ -20,13 +20,46 @@ criteria, so the agent can verify its own output instead of asserting quality.
 ```bash
 git clone https://github.com/Tleukhanov/opencode-ml-skills
 cd opencode-ml-skills
-./install.sh            # symlink skills into ~/.config/opencode/skills
-./install.sh --copy     # copy instead
-./install.sh --list     # see what is available
+./install.sh                 # ~/.config/opencode/skills (OpenCode)
+./install.sh --preset claude # ~/.claude/skills (Claude Code)
+./install.sh --preset codex  # ~/.agents/skills (Codex; Gemini CLI reads it too)
+./install.sh --preset gemini # ~/.gemini/skills (Gemini CLI)
+./install.sh --preset antigravity  # ~/.gemini/config/skills
+./install.sh --preset all    # every location above
+./install.sh --copy          # copy instead of symlink
+./install.sh --list          # see targets and skills
 ```
 
-`OPENCODE_SKILLS_DIR` overrides the destination. Existing entries are left alone
-unless you pass `--force`.
+`OPENCODE_SKILLS_DIR` overrides the default destination. Existing entries are left
+alone unless you pass `--force`.
+
+## Agent compatibility
+
+All five tools implement the same open [Agent Skills format](https://agentskills.io/specification):
+a folder with `SKILL.md`, frontmatter `name` + `description`, optional `scripts/`.
+Only the search path differs, so the same skill folders install everywhere.
+
+| Tool | Personal | Project | Verified notes |
+| --- | --- | --- | --- |
+| [OpenCode](https://opencode.ai/docs/skills/) | `~/.config/opencode/skills` | `.opencode/skills` | also reads `~/.claude/skills` and `~/.agents/skills` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills` | `.claude/skills` | symlinked skill folders supported; description truncated at 1,536 chars |
+| [Codex CLI / IDE](https://developers.openai.com/codex/skills) | `~/.agents/skills` | `.agents/skills` | follows symlinked folders; `/etc/codex/skills` for admins; descriptions shortened under context pressure |
+| [Antigravity](https://antigravity.google/docs/skills) | `~/.gemini/config/skills` | `.agents/skills` | body under 500 lines, 45 KiB per file read |
+| [Gemini CLI](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md) | `~/.gemini/skills` | `.gemini/skills` or `.agents/skills` | `name` must match the folder |
+
+This repository follows the portable subset of the spec: `name` matches the folder
+(lowercase kebab-case), descriptions stay under 1,024 characters, `SKILL.md` bodies
+stay under 500 lines, and scripts use only the Python standard library. Deep
+reference material sits in `rubric.md`, `antipatterns.md` and `examples/`, which
+agents load on demand.
+
+Run the same checks locally or in CI:
+
+```bash
+python scripts/validate_skills.py
+```
+
+The GitHub Actions workflow runs that validator plus every demo pipeline on push.
 
 Verify the install in OpenCode with a prompt that matches the skill description, or
 list the directory:
@@ -79,8 +112,11 @@ scripts; `planned` means it is next, not that it exists somewhere else.
 
 ```
 .
-├── install.sh
+├── install.sh                    # --preset opencode|claude|codex|gemini|antigravity|all
 ├── README.md
+├── scripts/
+│   └── validate_skills.py        # Agent Skills spec + script smoke checks
+├── .github/workflows/validate.yml
 └── skills/
     ├── synthetic-data-generation/
     │   ├── SKILL.md              # frontmatter + workflow
@@ -98,9 +134,6 @@ scripts; `planned` means it is next, not that it exists somewhere else.
         ├── scripts/              # evaluate.py, calibrate.py
         └── examples/             # overconfident predictions + regression
 ```
-
-OpenCode also discovers skills from `~/.claude/skills` and `~/.agents/skills`, so
-the same folders can be linked there.
 
 ## Design rules for skills in this repo
 
