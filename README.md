@@ -43,8 +43,8 @@ ls ~/.config/opencode/skills
 
 | Skill | What it does | Status |
 | --- | --- | --- |
+| [`model-evaluation`](skills/model-evaluation/SKILL.md) | Evaluates predictions like a review will: ROC-AUC/PR-AUC, log loss, Brier, ECE and reliability bins, threshold selection (F1, F-beta, precision/recall constraints, Youden), slice analysis, bootstrap CIs, paired model comparison and CI gates. Also `calibrate.py` with Platt scaling and smoothed isotonic. | ready |
 | `training-debugging` | Diagnostic tree for loss that will not move, NaN, overfitting, bad batching. | planned |
-| `model-evaluation` | Task-appropriate metrics, calibration, threshold selection, bootstrap CIs, slice analysis. | planned |
 | `experiment-design` | Baselines first, ablation plans, seed control, compute budget, significance. | planned |
 | `ml-project-scaffold` | Repo layout, `uv`, typed configs, tracking, data versioning, pre-commit. | planned |
 
